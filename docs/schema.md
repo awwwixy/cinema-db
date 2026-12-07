@@ -191,3 +191,31 @@ erDiagram
 
 Зв'язки:
 - Один-до-одного з `booking` (UNIQUE на `booking_id`: на бронювання не більше однієї оплати).
+
+## 3. Зв'язки
+
+| Зв'язок | Тип | Зовнішній ключ | ON DELETE | Пояснення |
+|---|---|---|---|---|
+| hall → screening | 1 : N | `screening.hall_id` | RESTRICT | Не можна видалити зал, у якому є сеанси |
+| movie → screening | 1 : N | `screening.movie_id` | RESTRICT | Фільми видаляються лише м'яко |
+| customer → booking | 1 : N | `booking.customer_id` | RESTRICT | Історія покупок зберігається |
+| booking → ticket | 1 : N | `ticket.booking_id` | CASCADE | Видалення неоплаченого бронювання видаляє його квитки і звільняє місця |
+| screening → ticket | 1 : N | `ticket.screening_id` | RESTRICT | Не можна видалити сеанс із проданими квитками |
+| booking → payment | 1 : 0..1 | `payment.booking_id` (UNIQUE) | RESTRICT | Оплачене бронювання видалити не можна |
+
+Зв'язок M:N «глядач — сеанс» реалізовано через `booking` і `ticket`.
+
+## 4. Індекси
+
+Створюються автоматично (PRIMARY KEY і UNIQUE):
+- PK усіх таблиць;
+- `hall(name)`, `customer(email)`, `payment(booking_id)`;
+- `screening(hall_id, starts_at)`, `ticket(screening_id, row_num, seat_num)`.
+
+Створені вручну:
+
+| Індекс | Таблиця (стовпці) | Для якого запиту |
+|---|---|---|
+| `idx_screening_starts_at` | `screening(starts_at)` | Розклад сеансів на дату |
+| `idx_booking_customer_id` | `booking(customer_id)` | Історія бронювань глядача |
+| `idx_ticket_booking_id` | `ticket(booking_id)` | Квитки бронювання, каскадне видалення |
