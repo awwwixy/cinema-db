@@ -87,6 +87,22 @@ async function main() {
 
   await addBooking(1, 1, [[5, 7], [5, 8]], "card");
 
+  await addBooking(2, 1, [[6, 5], [6, 6], [6, 7]], 'card');
+  await addBooking(3, 1, [[3, 4]], 'cash');
+  await addBooking(4, 2, [[2, 3], [2, 4]], 'cash');
+  await addBooking(5, 2, [[4, 5]], 'card');
+  await addBooking(1, 3, [[7, 1], [7, 2]], 'card');
+  await addBooking(6, 3, [[4, 6]], 'card');
+  await addBooking(2, 4, [[1, 1], [1, 2]], 'card');
+  await addBooking(3, 4, [[2, 3]], 'card');
+  await addBooking(4, 5, [[3, 1], [3, 2], [3, 3], [3, 4]], 'cash');
+  await addBooking(5, 5, [[5, 5]], 'cash');
+  await addBooking(6, 6, [[6, 6], [6, 7]], 'card');
+  await addBooking(1, 6, [[8, 1]], 'card');
+  await addBooking(5, 9, [[3, 3]], 'card');
+  await addBooking(2, 7, [[5, 5], [5, 6]]);
+  await addBooking(3, 8, [[2, 2]]);
+
   console.log("Seed done");
 }
 
