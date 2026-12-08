@@ -25,10 +25,11 @@ model movie {
 }
 
 model customer {
-  customer_id Int      @id @default(autoincrement())
-  full_name   String   @db.VarChar(100)
-  email       String   @unique @db.VarChar(100)
-  created_at  DateTime @default(now())
+  customer_id Int       @id @default(autoincrement())
+  full_name   String    @db.VarChar(100)
+  email       String    @unique @db.VarChar(100)
+  created_at  DateTime  @default(now())
+  bookings    booking[]
 }
 
 model screening {
@@ -43,4 +44,16 @@ model screening {
 
   @@unique([hall_id, starts_at])
   @@index([starts_at], map: "idx_screening_starts_at")
+}
+
+model booking {
+  booking_id  Int      @id @default(autoincrement())
+  customer_id Int
+  status      String   @default("pending") @db.VarChar(10)
+  version     Int      @default(0)
+  created_at  DateTime @default(now())
+
+  customer customer @relation(fields: [customer_id], references: [customer_id], onDelete: Restrict)
+
+  @@index([customer_id], map: "idx_booking_customer_id")
 }
