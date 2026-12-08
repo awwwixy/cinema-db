@@ -41,3 +41,26 @@ Backend-додаток для продажу квитків у кінотеат�
    ```
 
 PostgreSQL доступний на `localhost:5433`: порт 5433 обрано, щоб не конфліктувати з локальним PostgreSQL на 5432.
+
+## Структура проєкту
+
+```text
+cinema-db/
+├── docker-compose.yml     # PostgreSQL у Docker
+├── .env.example           # шаблон змінних середовища
+├── package.json           # залежності та npm-скрипти
+├── docs/
+│   └── schema.md          # схема БД, ER-діаграма, нормалізація
+├── prisma/
+│   ├── schema.prisma      # моделі (таблиці) Prisma
+│   ├── migrations/        # SQL-міграції
+│   └── seed.js            # демо-дані
+├── src/
+│   ├── repositories/      # доступ до даних: лише запити до БД
+│   └── services/          # бізнес-логіка: валідація, транзакції
+└── test/
+    ├── integration/       # інтеграційні тести з реальною БД
+    └── unit/              # модульні тести без БД
+```
+
+Моделі сутностей описані в `prisma/schema.prisma`, тому окремої папки `src/models/` немає.
