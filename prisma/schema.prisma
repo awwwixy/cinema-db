@@ -39,8 +39,9 @@ model screening {
   starts_at    DateTime
   price        Decimal  @db.Decimal(8, 2)
 
-  movie movie @relation(fields: [movie_id], references: [movie_id], onDelete: Restrict)
-  hall  hall  @relation(fields: [hall_id], references: [hall_id], onDelete: Restrict)
+  movie   movie    @relation(fields: [movie_id], references: [movie_id], onDelete: Restrict)
+  hall    hall     @relation(fields: [hall_id], references: [hall_id], onDelete: Restrict)
+  tickets ticket[]
 
   @@unique([hall_id, starts_at])
   @@index([starts_at], map: "idx_screening_starts_at")
@@ -54,6 +55,22 @@ model booking {
   created_at  DateTime @default(now())
 
   customer customer @relation(fields: [customer_id], references: [customer_id], onDelete: Restrict)
+  tickets  ticket[]
 
   @@index([customer_id], map: "idx_booking_customer_id")
+}
+
+model ticket {
+  ticket_id    Int     @id @default(autoincrement())
+  booking_id   Int
+  screening_id Int
+  row_num      Int     @db.SmallInt
+  seat_num     Int     @db.SmallInt
+  price        Decimal @db.Decimal(8, 2)
+
+  booking   booking   @relation(fields: [booking_id], references: [booking_id], onDelete: Cascade)
+  screening screening @relation(fields: [screening_id], references: [screening_id], onDelete: Restrict)
+
+  @@unique([screening_id, row_num, seat_num])
+  @@index([booking_id], map: "idx_ticket_booking_id")
 }
