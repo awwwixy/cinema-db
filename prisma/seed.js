@@ -2,30 +2,52 @@ const { PrismaClient } = require("@prisma/client");
 
 const prisma = new PrismaClient();
 
+function day(offset, hour) {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  date.setHours(hour, 0, 0, 0);
+  return date;
+}
+
 async function main() {
   await prisma.$executeRaw`TRUNCATE ticket, payment, booking, screening, customer, movie, hall RESTART IDENTITY CASCADE`;
 
-    await prisma.hall.createMany({
-      data: [
-        { name: "Зал 1", rows_count: 8, seats_per_row: 12 },
-        { name: "Зал 2", rows_count: 6, seats_per_row: 10 },
-        { name: "VIP", rows_count: 4, seats_per_row: 6 },
-      ],
-    });
+  await prisma.hall.createMany({
+    data: [
+      { name: "Зал 1", rows_count: 8, seats_per_row: 12 },
+      { name: "Зал 2", rows_count: 6, seats_per_row: 10 },
+      { name: "VIP", rows_count: 4, seats_per_row: 6 },
+    ],
+  });
 
-    await prisma.movie.createMany({
-      data: [
-        { title: "Дюна: Частина друга", duration_min: 166 },
-        { title: "Мавка. Лісова пісня", duration_min: 99 },
-        { title: "Інтерстеллар", duration_min: 169 },
-        { title: "Король Лев", duration_min: 88 },
-        {
-          title: "Тіні забутих предків",
-          duration_min: 97,
-          deleted_at: new Date("2026-11-30"),
-        },
-      ],
-    });
+  await prisma.movie.createMany({
+    data: [
+      { title: "Дюна: Частина друга", duration_min: 166 },
+      { title: "Мавка. Лісова пісня", duration_min: 99 },
+      { title: "Інтерстеллар", duration_min: 169 },
+      { title: "Король Лев", duration_min: 88 },
+      {
+        title: "Тіні забутих предків",
+        duration_min: 97,
+        deleted_at: new Date("2026-11-30"),
+      },
+    ],
+  });
+
+  await prisma.screening.createMany({
+    data: [
+      { movie_id: 1, hall_id: 1, starts_at: day(-6, 19), price: 200 },
+      { movie_id: 2, hall_id: 2, starts_at: day(-6, 17), price: 150 },
+      { movie_id: 3, hall_id: 1, starts_at: day(-5, 20), price: 200 },
+      { movie_id: 1, hall_id: 3, starts_at: day(-5, 21), price: 350 },
+      { movie_id: 4, hall_id: 2, starts_at: day(-4, 12), price: 120 },
+      { movie_id: 2, hall_id: 1, starts_at: day(-3, 15), price: 150 },
+      { movie_id: 1, hall_id: 1, starts_at: day(1, 19), price: 220 },
+      { movie_id: 3, hall_id: 3, starts_at: day(1, 21), price: 380 },
+      { movie_id: 2, hall_id: 2, starts_at: day(2, 13), price: 150 },
+      { movie_id: 4, hall_id: 1, starts_at: day(2, 11), price: 120 },
+    ],
+  });
 
   console.log("Seed done");
 }
