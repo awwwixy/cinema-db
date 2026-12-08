@@ -6,3 +6,18 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model hall {
+  hall_id       Int    @id @default(autoincrement())
+  name          String @unique @db.VarChar(50)
+  rows_count    Int    @db.SmallInt
+  seats_per_row Int    @db.SmallInt
+}
+
+model movie {
+  movie_id     Int       @id @default(autoincrement())
+  title        String    @db.VarChar(200)
+  duration_min Int       @db.SmallInt
+  updated_at   DateTime  @default(now()) @updatedAt
+  deleted_at   DateTime?
+}
