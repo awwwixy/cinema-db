@@ -9,6 +9,31 @@ function day(offset, hour) {
   return date;
 }
 
+async function addBooking(customerId, screeningId, seats, method) {
+  const screening = await prisma.screening.findUnique({
+    where: { screening_id: screeningId },
+  });
+  const price = Number(screening.price);
+
+  await prisma.booking.create({
+    data: {
+      customer_id: customerId,
+      status: method ? "paid" : "pending",
+      tickets: {
+        create: seats.map(([row, seat]) => ({
+          screening_id: screeningId,
+          row_num: row,
+          seat_num: seat,
+          price,
+        })),
+      },
+      payment: method
+        ? { create: { amount: price * seats.length, method } }
+        : undefined,
+    },
+  });
+}
+
 async function main() {
   await prisma.$executeRaw`TRUNCATE ticket, payment, booking, screening, customer, movie, hall RESTART IDENTITY CASCADE`;
 
@@ -59,6 +84,8 @@ async function main() {
       { full_name: "Софія Литвин", email: "sofia@gmail.com" },
     ],
   });
+
+  await addBooking(1, 1, [[5, 7], [5, 8]], "card");
 
   console.log("Seed done");
 }
