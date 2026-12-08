@@ -15,3 +15,29 @@ Backend-додаток для продажу квитків у кінотеат�
 | PostgreSQL | 16 |
 | Prisma ORM | 6.19 |
 | Docker Compose | v2 і новіші |
+
+## Запуск
+
+Потрібно: Node.js 20+, Docker Desktop.
+
+1. Клонуйте репозиторій:
+   ```bash
+   git clone https://github.com/awwwixy/cinema-db.git
+   cd cinema-db
+   ```
+2. Створіть файл зі змінними середовища:
+   ```bash
+   cp .env.example .env
+   ```
+3. Запустіть PostgreSQL у Docker:
+   ```bash
+   docker compose up -d
+   ```
+4. Встановіть залежності, застосуйте міграції та заповніть базу демо-даними:
+   ```bash
+   npm install
+   npx prisma migrate deploy
+   npm run seed
+   ```
+
+PostgreSQL доступний на `localhost:5433`: порт 5433 обрано, щоб не конфліктувати з локальним PostgreSQL на 5432.
