@@ -49,6 +49,17 @@ async function main() {
     ],
   });
 
+  await prisma.customer.createMany({
+    data: [
+      { full_name: "Олена Коваль", email: "olena@gmail.com" },
+      { full_name: "Дмитро Шевченко", email: "dmytro@gmail.com" },
+      { full_name: "Ірина Бондар", email: "iryna@ukr.net" },
+      { full_name: "Максим Ткаченко", email: "maks@gmail.com" },
+      { full_name: "Анна Савчук", email: "anna.s@gmail.com" },
+      { full_name: "Софія Литвин", email: "sofia@gmail.com" },
+    ],
+  });
+
   console.log("Seed done");
 }
 
