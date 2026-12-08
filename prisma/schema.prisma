@@ -8,20 +8,20 @@ datasource db {
 }
 
 model hall {
-  hall_id       Int    @id @default(autoincrement())
-  name          String @unique @db.VarChar(50)
-  rows_count    Int    @db.SmallInt
-  seats_per_row Int    @db.SmallInt
-  screenings screening[]
+  hall_id       Int         @id @default(autoincrement())
+  name          String      @unique @db.VarChar(50)
+  rows_count    Int         @db.SmallInt
+  seats_per_row Int         @db.SmallInt
+  screenings    screening[]
 }
 
 model movie {
-  movie_id     Int       @id @default(autoincrement())
-  title        String    @db.VarChar(200)
-  duration_min Int       @db.SmallInt
-  updated_at   DateTime  @default(now()) @updatedAt
+  movie_id     Int         @id @default(autoincrement())
+  title        String      @db.VarChar(200)
+  duration_min Int         @db.SmallInt
+  updated_at   DateTime    @default(now()) @updatedAt
   deleted_at   DateTime?
-  screenings screening[]
+  screenings   screening[]
 }
 
 model customer {
@@ -29,4 +29,18 @@ model customer {
   full_name   String   @db.VarChar(100)
   email       String   @unique @db.VarChar(100)
   created_at  DateTime @default(now())
+}
+
+model screening {
+  screening_id Int      @id @default(autoincrement())
+  movie_id     Int
+  hall_id      Int
+  starts_at    DateTime
+  price        Decimal  @db.Decimal(8, 2)
+
+  movie movie @relation(fields: [movie_id], references: [movie_id], onDelete: Restrict)
+  hall  hall  @relation(fields: [hall_id], references: [hall_id], onDelete: Restrict)
+
+  @@unique([hall_id, starts_at])
+  @@index([starts_at], map: "idx_screening_starts_at")
 }
