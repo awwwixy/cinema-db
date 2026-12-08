@@ -56,6 +56,7 @@ model booking {
 
   customer customer @relation(fields: [customer_id], references: [customer_id], onDelete: Restrict)
   tickets  ticket[]
+  payment  payment?
 
   @@index([customer_id], map: "idx_booking_customer_id")
 }
@@ -73,4 +74,14 @@ model ticket {
 
   @@unique([screening_id, row_num, seat_num])
   @@index([booking_id], map: "idx_ticket_booking_id")
+}
+
+model payment {
+  payment_id Int      @id @default(autoincrement())
+  booking_id Int      @unique
+  amount     Decimal  @db.Decimal(8, 2)
+  method     String   @db.VarChar(10)
+  paid_at    DateTime @default(now())
+
+  booking booking @relation(fields: [booking_id], references: [booking_id], onDelete: Restrict)
 }
