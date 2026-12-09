@@ -8,10 +8,12 @@
     "test": "test"
   },
   "scripts": {
-    "test": "jest",
+    "test": "jest --runInBand",
     "seed": "node prisma/seed.js"
   },
-  
+  "jest": {
+    "setupFiles": ["<rootDir>/test/setup-env.js"]
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
