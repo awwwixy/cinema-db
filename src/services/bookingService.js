@@ -71,4 +71,22 @@ async function payBooking(bookingId, method) {
   });
 }
 
-module.exports = { createBooking, payBooking };
+async function cancelBooking(bookingId) {
+  return prisma.$transaction(async (tx) => {
+    const booking = await bookingRepository.findById(tx, bookingId);
+    if (!booking) {
+      throw new NotFoundError(`Бронювання ${bookingId} не знайдено`);
+    }
+    if (booking.status !== 'pending') {
+      throw new ConflictError('Оплачене бронювання не можна скасувати');
+    }
+
+    const result = await bookingRepository.removePending(tx, bookingId);
+    if (result.count === 0) {
+      throw new ConflictError('Бронювання щойно оплатили, скасувати не можна');
+    }
+    return booking;
+  });
+}
+
+module.exports = { createBooking, payBooking, cancelBooking };

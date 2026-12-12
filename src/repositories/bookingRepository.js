@@ -28,4 +28,10 @@ function markPaid(db, bookingId, version) {
   });
 }
 
-module.exports = { create, findById, markPaid };
+function removePending(db, bookingId) {
+  return db.booking.deleteMany({
+    where: { booking_id: bookingId, status: 'pending' },
+  });
+}
+
+module.exports = { create, findById, markPaid, removePending };
