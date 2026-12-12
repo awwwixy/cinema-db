@@ -1,5 +1,7 @@
 const { ValidationError } = require('./errors');
 
+const PAYMENT_METHODS = ['cash', 'card'];
+
 function validateSeats(seats, hall) {
   if (!Array.isArray(seats) || seats.length === 0) {
     throw new ValidationError('Оберіть хоча б одне місце');
@@ -21,4 +23,16 @@ function validateSeats(seats, hall) {
   }
 }
 
-module.exports = { validateSeats };
+function validateFutureScreening(startsAt, now = new Date()) {
+  if (startsAt <= now) {
+    throw new ValidationError('Сеанс уже почався або минув');
+  }
+}
+
+function validatePaymentMethod(method) {
+  if (!PAYMENT_METHODS.includes(method)) {
+    throw new ValidationError(`Невідомий спосіб оплати: ${method}`);
+  }
+}
+
+module.exports = { validateSeats, validateFutureScreening, validatePaymentMethod };
