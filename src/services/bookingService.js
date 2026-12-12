@@ -1,8 +1,13 @@
-const prisma = require('../db');
-const screeningRepository = require('../repositories/screeningRepository');
-const bookingRepository = require('../repositories/bookingRepository');
-const { validateSeats, validateFutureScreening } = require('../validators');
-const { NotFoundError, SeatTakenError } = require('../errors');
+const prisma = require("../db");
+const screeningRepository = require("../repositories/screeningRepository");
+const bookingRepository = require("../repositories/bookingRepository");
+const paymentRepository = require("../repositories/paymentRepository");
+const {
+  validateSeats,
+  validateFutureScreening,
+  validatePaymentMethod,
+} = require("../validators");
+const { NotFoundError, SeatTakenError, ConflictError } = require("../errors");
 
 async function createBooking(customerId, screeningId, seats) {
   try {
@@ -23,14 +28,47 @@ async function createBooking(customerId, screeningId, seats) {
       return bookingRepository.findById(tx, booking.booking_id);
     });
   } catch (error) {
-    if (error.code === 'P2002') {
-      throw new SeatTakenError('Одне з обраних місць уже зайняте');
+    if (error.code === "P2002") {
+      throw new SeatTakenError("Одне з обраних місць уже зайняте");
     }
-    if (error.code === 'P2003') {
+    if (error.code === "P2003") {
       throw new NotFoundError(`Глядача ${customerId} не знайдено`);
     }
     throw error;
   }
 }
 
-module.exports = { createBooking };
+async function payBooking(bookingId, method) {
+  validatePaymentMethod(method);
+
+  return prisma.$transaction(async (tx) => {
+    const booking = await bookingRepository.findById(tx, bookingId);
+    if (!booking) {
+      throw new NotFoundError(`Бронювання ${bookingId} не знайдено`);
+    }
+    if (booking.status !== "pending") {
+      throw new ConflictError("Бронювання вже оплачене");
+    }
+
+    const result = await bookingRepository.markPaid(
+      tx,
+      bookingId,
+      booking.version,
+    );
+    if (result.count === 0) {
+      throw new ConflictError(
+        "Бронювання щойно змінили. Оновіть дані й спробуйте ще раз",
+      );
+    }
+
+    const amount = booking.tickets.reduce(
+      (sum, ticket) => sum + Number(ticket.price),
+      0,
+    );
+    await paymentRepository.create(tx, { bookingId, amount, method });
+
+    return bookingRepository.findById(tx, bookingId);
+  });
+}
+
+module.exports = { createBooking, payBooking };
