@@ -1,7 +1,6 @@
 const { prisma, resetDb, createFixtures } = require('../helpers/db');
 const { createBooking } = require('../../src/services/bookingService');
-const { SeatTakenError } = require('../../src/errors');
-
+const { SeatTakenError, NotFoundError, ValidationError } = require('../../src/errors');
 let fx;
 
 beforeEach(async () => {
@@ -36,5 +35,42 @@ describe('createBooking', () => {
 
     expect(await prisma.booking.count()).toBe(1);
     expect(await prisma.ticket.count()).toBe(1);
+  });
+
+  test('rejects an unknown customer', async () => {
+    await expect(
+      createBooking(999, fx.screening.screening_id, [{ row: 1, seat: 1 }]),
+    ).rejects.toThrow(NotFoundError);
+
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
+  test('rejects an unknown screening', async () => {
+    await expect(
+      createBooking(fx.customer.customer_id, 999, [{ row: 1, seat: 1 }]),
+    ).rejects.toThrow(NotFoundError);
+  });
+
+  test('rejects a past screening', async () => {
+    const past = await prisma.screening.create({
+      data: {
+        movie_id: fx.movie.movie_id,
+        hall_id: fx.hall.hall_id,
+        starts_at: new Date(Date.now() - 24 * 60 * 60 * 1000),
+        price: 200,
+      },
+    });
+
+    await expect(
+      createBooking(fx.customer.customer_id, past.screening_id, [{ row: 1, seat: 1 }]),
+    ).rejects.toThrow(ValidationError);
+  });
+
+  test('rejects a seat outside the hall', async () => {
+    await expect(
+      createBooking(fx.customer.customer_id, fx.screening.screening_id, [{ row: 6, seat: 1 }]),
+    ).rejects.toThrow(ValidationError);
+
+    expect(await prisma.ticket.count()).toBe(0);
   });
 });
