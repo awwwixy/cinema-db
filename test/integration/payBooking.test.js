@@ -42,4 +42,19 @@ describe('payBooking', () => {
     const fresh = await prisma.booking.findUnique({ where: { booking_id: booking.booking_id } });
     expect(fresh.status).toBe('pending');
   });
+  
+  test('allows only one of two simultaneous payments', async () => {
+    const results = await Promise.allSettled([
+      payBooking(booking.booking_id, 'card'),
+      payBooking(booking.booking_id, 'cash'),
+    ]);
+
+    const fulfilled = results.filter((r) => r.status === 'fulfilled');
+    const rejected = results.filter((r) => r.status === 'rejected');
+
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0].reason).toBeInstanceOf(ConflictError);
+    expect(await prisma.payment.count()).toBe(1);
+  });
 });
