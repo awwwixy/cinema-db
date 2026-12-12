@@ -34,4 +34,15 @@ function removePending(db, bookingId) {
   });
 }
 
-module.exports = { create, findById, markPaid, removePending };
+function findTicketsByCustomer(db, customerId, { skip, take }) {
+  return db.$queryRaw`
+    SELECT b.booking_id, b.status, b.created_at, t.screening_id, t.row_num, t.seat_num, t.price
+    FROM booking b
+    JOIN ticket t ON t.booking_id = b.booking_id
+    WHERE b.customer_id = ${customerId}
+    ORDER BY b.created_at DESC, b.booking_id DESC, t.row_num, t.seat_num
+    LIMIT ${take} OFFSET ${skip}
+  `;
+}
+
+module.exports = { create, findById, markPaid, removePending, findTicketsByCustomer };

@@ -6,6 +6,7 @@ const {
   validateSeats,
   validateFutureScreening,
   validatePaymentMethod,
+  validatePagination, 
 } = require("../validators");
 const { NotFoundError, SeatTakenError, ConflictError } = require("../errors");
 
@@ -89,4 +90,10 @@ async function cancelBooking(bookingId) {
   });
 }
 
-module.exports = { createBooking, payBooking, cancelBooking };
+async function listCustomerTickets(customerId, page = 1, pageSize = 10) {
+  const { skip, take } = validatePagination(page, pageSize);
+  const rows = await bookingRepository.findTicketsByCustomer(prisma, customerId, { skip, take });
+  return rows.map((row) => ({ ...row, price: Number(row.price) }));
+}
+
+module.exports = { createBooking, payBooking, cancelBooking, listCustomerTickets };
