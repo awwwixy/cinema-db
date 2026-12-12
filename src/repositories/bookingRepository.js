@@ -1,0 +1,24 @@
+function create(db, { customerId, screeningId, seats, price }) {
+  return db.booking.create({
+    data: {
+      customer_id: customerId,
+      tickets: {
+        create: seats.map(({ row, seat }) => ({
+          screening_id: screeningId,
+          row_num: row,
+          seat_num: seat,
+          price,
+        })),
+      },
+    },
+  });
+}
+
+function findById(db, bookingId) {
+  return db.booking.findUnique({
+    where: { booking_id: bookingId },
+    include: { tickets: true, payment: true },
+  });
+}
+
+module.exports = { create, findById };
