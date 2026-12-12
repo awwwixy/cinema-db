@@ -5,4 +5,10 @@ function findById(db, screeningId) {
   });
 }
 
-module.exports = { findById };
+function countFutureByMovie(db, movieId) {
+  return db.screening.count({
+    where: { movie_id: movieId, starts_at: { gt: new Date() } },
+  });
+}
+
+module.exports = { findById, countFutureByMovie };
