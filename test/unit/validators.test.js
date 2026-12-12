@@ -2,6 +2,7 @@ const {
   validateSeats,
   validateFutureScreening,
   validatePaymentMethod,
+  validatePagination,
 } = require('../../src/validators');
 const { ValidationError } = require('../../src/errors');
 
@@ -49,5 +50,20 @@ describe('validatePaymentMethod', () => {
 
   test('rejects an unknown method', () => {
     expect(() => validatePaymentMethod('bitcoin')).toThrow('Невідомий спосіб оплати');
+  });
+});
+
+describe('validatePagination', () => {
+  test('calculates skip and take', () => {
+    expect(validatePagination(1, 10)).toEqual({ skip: 0, take: 10 });
+    expect(validatePagination(3, 10)).toEqual({ skip: 20, take: 10 });
+  });
+
+  test('rejects page 0', () => {
+    expect(() => validatePagination(0, 10)).toThrow(ValidationError);
+  });
+
+  test('rejects too large page size', () => {
+    expect(() => validatePagination(1, 100)).toThrow('від 1 до 50');
   });
 });

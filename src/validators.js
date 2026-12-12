@@ -1,6 +1,7 @@
 const { ValidationError } = require('./errors');
 
 const PAYMENT_METHODS = ['cash', 'card'];
+const MAX_PAGE_SIZE = 50; 
 
 function validateSeats(seats, hall) {
   if (!Array.isArray(seats) || seats.length === 0) {
@@ -35,4 +36,14 @@ function validatePaymentMethod(method) {
   }
 }
 
-module.exports = { validateSeats, validateFutureScreening, validatePaymentMethod };
+function validatePagination(page, pageSize) {
+  if (!Number.isInteger(page) || page < 1) {
+    throw new ValidationError('Номер сторінки має бути цілим числом від 1');
+  }
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > MAX_PAGE_SIZE) {
+    throw new ValidationError(`Розмір сторінки має бути від 1 до ${MAX_PAGE_SIZE}`);
+  }
+  return { skip: (page - 1) * pageSize, take: pageSize };
+}
+
+module.exports = { validateSeats, validateFutureScreening, validatePaymentMethod, validatePagination };
