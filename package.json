@@ -12,6 +12,7 @@
     "seed": "node prisma/seed.js"
   },
   "jest": {
+    "globalSetup": "<rootDir>/test/global-setup.js",
     "setupFiles": ["<rootDir>/test/setup-env.js"]
   },
   "keywords": [],
