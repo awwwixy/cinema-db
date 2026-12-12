@@ -11,4 +11,17 @@ function countFutureByMovie(db, movieId) {
   });
 }
 
-module.exports = { findById, countFutureByMovie };
+function findByPeriod(db, { from, to, skip, take }) {
+  return db.screening.findMany({
+    where: {
+      starts_at: { gte: from, lt: to },
+      movie: { deleted_at: null },
+    },
+    include: { movie: true, hall: true },
+    orderBy: { starts_at: 'asc' },
+    skip,
+    take,
+  });
+}
+
+module.exports = { findById, countFutureByMovie, findByPeriod };
