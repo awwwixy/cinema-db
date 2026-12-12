@@ -21,4 +21,11 @@ function findById(db, bookingId) {
   });
 }
 
-module.exports = { create, findById };
+function markPaid(db, bookingId, version) {
+  return db.booking.updateMany({
+    where: { booking_id: bookingId, version, status: 'pending' },
+    data: { status: 'paid', version: { increment: 1 } },
+  });
+}
+
+module.exports = { create, findById, markPaid };
