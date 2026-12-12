@@ -72,3 +72,91 @@ docker compose exec -T db psql -U cinema -d cinema -P pager=off < sql/top_movies
 Пари з «Мавкою» (виручка 450 грн у Залі 1 і в Залі 2) відкинуто умовою `HAVING`.
 
 **Тест:** `test/integration/report.test.js` перевіряє рейтинг усередині залу, врахування лише оплачених квитків, фільтр за періодом і роботу `HAVING`.
+
+## 2. Прості запити
+
+### 2.1. Розклад сеансів на дату
+
+**Бізнес-питання.** Які сеанси йдуть у вибраний день: фільм, зал, час і ціна?
+
+**Де в коді:** `src/repositories/screeningRepository.js` (`findByPeriod`), `src/services/scheduleService.js` (`listSchedule`).
+
+**Запит через Prisma:**
+
+```js
+db.screening.findMany({
+  where: {
+    starts_at: { gte: from, lt: to },
+    movie: { deleted_at: null },
+  },
+  include: { movie: true, hall: true },
+  orderBy: { starts_at: 'asc' },
+  skip,
+  take,
+});
+```
+
+**Відповідний SQL:**
+
+```sql
+SELECT s.screening_id, m.title, h.name AS hall, s.starts_at, s.price
+FROM screening s
+JOIN movie m ON m.movie_id = s.movie_id
+JOIN hall h  ON h.hall_id = s.hall_id
+WHERE s.starts_at >= $1 AND s.starts_at < $2
+  AND m.deleted_at IS NULL
+ORDER BY s.starts_at
+LIMIT $3 OFFSET $4;
+```
+
+**Пояснення:**
+- **WHERE:** сеанси від початку вибраного дня до початку наступного; фільми, зняті з прокату (`deleted_at` заповнений), не показуються.
+- **JOIN:** до сеансу додаються назва фільму та назва залу.
+- **ORDER BY:** сеанси впорядковано за часом початку.
+- **Пагінація:** `skip` / `take` (`OFFSET` / `LIMIT`), де `OFFSET = (сторінка − 1) × розмір сторінки`. Розмір сторінки обмежено 50 записами (`validatePagination`).
+- Пошук за датою прискорює індекс `idx_screening_starts_at`.
+
+**Приклад виводу** (розклад на завтра за демо-даними; час у UTC):
+
+| screening_id | title | hall | starts_at | price |
+|---|---|---|---|---|
+| 7 | Дюна: Частина друга | Зал 1 | 2026-12-13 17:00 | 220 |
+| 8 | Інтерстеллар | VIP | 2026-12-13 19:00 | 380 |
+
+**Тест:** `test/integration/schedule.test.js`.
+
+### 2.2. Квитки глядача
+
+**Бізнес-питання.** Які квитки купував глядач: бронювання, статус, сеанс, місце і ціна, найновіші покупки першими?
+
+**Де в коді:** `src/repositories/bookingRepository.js` (`findTicketsByCustomer`), `src/services/bookingService.js` (`listCustomerTickets`).
+
+**SQL-запит** (`$queryRaw`):
+
+```sql
+SELECT b.booking_id, b.status, b.created_at, t.screening_id, t.row_num, t.seat_num, t.price
+FROM booking b
+JOIN ticket t ON t.booking_id = b.booking_id
+WHERE b.customer_id = ${customerId}
+ORDER BY b.created_at DESC, b.booking_id DESC, t.row_num, t.seat_num
+LIMIT ${take} OFFSET ${skip};
+```
+
+**Пояснення:**
+- **JOIN** двох таблиць: до кожного квитка додаються дані його бронювання.
+- **WHERE** залишає лише квитки вибраного глядача. Пошук прискорює індекс `idx_booking_customer_id`.
+- **ORDER BY:** спершу найновіші бронювання; якщо час створення однаковий, порядок визначає номер бронювання, а всередині бронювання — ряд і місце.
+- **LIMIT / OFFSET:** пагінація.
+- `${customerId}`, `${take}`, `${skip}` — параметри, а не частина тексту SQL, тому підставити в запит сторонній SQL-код неможливо.
+
+**Приклад виводу** (глядач 1, Олена Коваль, за демо-даними):
+
+| booking_id | status | screening_id | row_num | seat_num | price |
+|---|---|---|---|---|---|
+| 13 | paid | 6 | 8 | 1 | 150 |
+| 6 | paid | 3 | 7 | 1 | 200 |
+| 6 | paid | 3 | 7 | 2 | 200 |
+| 1 | paid | 1 | 5 | 7 | 200 |
+| 1 | paid | 1 | 5 | 8 | 200 |
+
+**Тест:** `test/integration/customerTickets.test.js`.
