@@ -9,11 +9,16 @@
   },
   "scripts": {
     "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
     "seed": "node prisma/seed.js"
   },
   "jest": {
     "globalSetup": "<rootDir>/test/global-setup.js",
-    "setupFiles": ["<rootDir>/test/setup-env.js"]
+    "setupFiles": ["<rootDir>/test/setup-env.js"],
+    "collectCoverageFrom": ["src/**/*.js"],
+    "coverageThreshold": {
+      "global": { "lines": 70 }
+    }
   },
   "keywords": [],
   "author": "",
