@@ -1,6 +1,8 @@
 const prisma = require('./db');
 const { listSchedule } = require('./services/scheduleService');
-const { createBooking, payBooking } = require('./services/bookingService');
+const { createBooking, payBooking, cancelBooking, listCustomerTickets } = require('./services/bookingService');
+const { archiveMovie, listActiveMovies } = require('./services/movieService');
+const { topMoviesByHall } = require('./services/reportService');
 
 function title(text) {
   console.log(`\n=== ${text} ===`);
@@ -62,6 +64,24 @@ async function main() {
     payBooking(second.booking_id, 'cash'),
   ]);
   console.log(`  дві одночасні оплати #${second.booking_id}: ${results.map((r) => r.status).join(', ')}`);
+
+  title('Скасування бронювання (жорстке видалення, CASCADE)');
+  const cancelled = await attempt('Скасування неоплаченого бронювання #16', () => cancelBooking(16));
+  console.log(`  видалено бронювання #${cancelled.booking_id} разом із квитками: ${cancelled.tickets.length}`);
+  await attempt(`Скасування оплаченого бронювання #${booking.booking_id}`, () =>
+    cancelBooking(booking.booking_id),
+  );
+
+  title(`Зняття фільму з прокату (м'яке видалення)`);
+  await attempt('Зняти «Дюну» з прокату', () => archiveMovie(1));
+  const active = await listActiveMovies();
+  console.log(`  фільми в прокаті: ${active.map((m) => m.title).join(', ')}`);
+
+  title('Квитки глядачки Олени (простий SELECT №2)');
+  console.table(await listCustomerTickets(1, 1, 5));
+
+  title('Найприбутковіші фільми в кожному залі (аналітика)');
+  console.table(await topMoviesByHall());
 }
 
 main()
