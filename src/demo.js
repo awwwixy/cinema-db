@@ -1,6 +1,6 @@
 const prisma = require('./db');
 const { listSchedule } = require('./services/scheduleService');
-const { createBooking } = require('./services/bookingService');
+const { createBooking, payBooking } = require('./services/bookingService');
 
 function title(text) {
   console.log(`\n=== ${text} ===`);
@@ -45,6 +45,23 @@ async function main() {
     where: { screening_id: screeningId, row_num: 3, seat_num: 7 },
   });
   console.log(`  місце 3-7 продано? ${sold > 0 ? 'так' : 'ні, транзакцію відкотили'}`);
+
+  title('Оплата з оптимістичним блокуванням');
+  const paid = await attempt(`Оплата бронювання #${booking.booking_id} карткою`, () =>
+    payBooking(booking.booking_id, 'card'),
+  );
+  console.log(`  статус: ${paid.status}, версія: ${paid.version}, сума: ${paid.payment.amount}`);
+
+  await attempt('Повторна оплата того самого бронювання', () =>
+    payBooking(booking.booking_id, 'cash'),
+  );
+
+  const second = await createBooking(1, screeningId, [{ row: 4, seat: 1 }]);
+  const results = await Promise.allSettled([
+    payBooking(second.booking_id, 'card'),
+    payBooking(second.booking_id, 'cash'),
+  ]);
+  console.log(`  дві одночасні оплати #${second.booking_id}: ${results.map((r) => r.status).join(', ')}`);
 }
 
 main()
