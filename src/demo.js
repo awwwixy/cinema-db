@@ -1,8 +1,20 @@
 const prisma = require('./db');
 const { listSchedule } = require('./services/scheduleService');
+const { createBooking } = require('./services/bookingService');
 
 function title(text) {
   console.log(`\n=== ${text} ===`);
+}
+
+async function attempt(label, action) {
+  try {
+    const result = await action();
+    console.log(`OK    ${label}`);
+    return result;
+  } catch (error) {
+    console.log(`ERROR ${label}: ${error.name}: ${error.message}`);
+    return null;
+  }
 }
 
 async function main() {
@@ -12,6 +24,27 @@ async function main() {
   title('Розклад на завтра (простий SELECT №1)');
   const schedule = await listSchedule(tomorrow);
   console.table(schedule);
+  const screeningId = schedule[0].screening_id;
+
+  title('Створення бронювання (транзакція)');
+  const booking = await attempt('Олена купує місця 3-5 і 3-6', () =>
+    createBooking(1, screeningId, [
+      { row: 3, seat: 5 },
+      { row: 3, seat: 6 },
+    ]),
+  );
+  console.log(`  бронювання #${booking.booking_id}, квитків: ${booking.tickets.length}, статус: ${booking.status}`);
+
+  await attempt('Дмитро купує 3-7 і вже зайняте 3-5', () =>
+    createBooking(2, screeningId, [
+      { row: 3, seat: 7 },
+      { row: 3, seat: 5 },
+    ]),
+  );
+  const sold = await prisma.ticket.count({
+    where: { screening_id: screeningId, row_num: 3, seat_num: 7 },
+  });
+  console.log(`  місце 3-7 продано? ${sold > 0 ? 'так' : 'ні, транзакцію відкотили'}`);
 }
 
 main()
