@@ -10,6 +10,7 @@
   "scripts": {
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
+    "demo": "node src/demo.js",
     "seed": "node prisma/seed.js"
   },
   "jest": {
