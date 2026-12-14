@@ -1,4 +1,4 @@
-const { PrismaClient } = require("@prisma/client");
+const { PrismaClient } = require('@prisma/client');
 
 const prisma = new PrismaClient();
 
@@ -18,7 +18,7 @@ async function addBooking(customerId, screeningId, seats, method) {
   await prisma.booking.create({
     data: {
       customer_id: customerId,
-      status: method ? "paid" : "pending",
+      status: method ? 'paid' : 'pending',
       tickets: {
         create: seats.map(([row, seat]) => ({
           screening_id: screeningId,
@@ -39,22 +39,22 @@ async function main() {
 
   await prisma.hall.createMany({
     data: [
-      { name: "Зал 1", rows_count: 8, seats_per_row: 12 },
-      { name: "Зал 2", rows_count: 6, seats_per_row: 10 },
-      { name: "VIP", rows_count: 4, seats_per_row: 6 },
+      { name: 'Зал 1', rows_count: 8, seats_per_row: 12 },
+      { name: 'Зал 2', rows_count: 6, seats_per_row: 10 },
+      { name: 'VIP', rows_count: 4, seats_per_row: 6 },
     ],
   });
 
   await prisma.movie.createMany({
     data: [
-      { title: "Дюна: Частина друга", duration_min: 166 },
-      { title: "Мавка. Лісова пісня", duration_min: 99 },
-      { title: "Інтерстеллар", duration_min: 169 },
-      { title: "Король Лев", duration_min: 88 },
+      { title: 'Дюна: Частина друга', duration_min: 166 },
+      { title: 'Мавка. Лісова пісня', duration_min: 99 },
+      { title: 'Інтерстеллар', duration_min: 169 },
+      { title: 'Король Лев', duration_min: 88 },
       {
-        title: "Тіні забутих предків",
+        title: 'Тіні забутих предків',
         duration_min: 97,
-        deleted_at: new Date("2026-11-30"),
+        deleted_at: new Date('2026-11-30'),
       },
     ],
   });
@@ -76,16 +76,16 @@ async function main() {
 
   await prisma.customer.createMany({
     data: [
-      { full_name: "Олена Коваль", email: "olena@gmail.com" },
-      { full_name: "Дмитро Шевченко", email: "dmytro@gmail.com" },
-      { full_name: "Ірина Бондар", email: "iryna@ukr.net" },
-      { full_name: "Максим Ткаченко", email: "maks@gmail.com" },
-      { full_name: "Анна Савчук", email: "anna.s@gmail.com" },
-      { full_name: "Софія Литвин", email: "sofia@gmail.com" },
+      { full_name: 'Олена Коваль', email: 'olena@gmail.com' },
+      { full_name: 'Дмитро Шевченко', email: 'dmytro@gmail.com' },
+      { full_name: 'Ірина Бондар', email: 'iryna@ukr.net' },
+      { full_name: 'Максим Ткаченко', email: 'maks@gmail.com' },
+      { full_name: 'Анна Савчук', email: 'anna.s@gmail.com' },
+      { full_name: 'Софія Литвин', email: 'sofia@gmail.com' },
     ],
   });
 
-  await addBooking(1, 1, [[5, 7], [5, 8]], "card");
+  await addBooking(1, 1, [[5, 7], [5, 8]], 'card');
 
   await addBooking(2, 1, [[6, 5], [6, 6], [6, 7]], 'card');
   await addBooking(3, 1, [[3, 4]], 'cash');
@@ -103,7 +103,7 @@ async function main() {
   await addBooking(2, 7, [[5, 5], [5, 6]]);
   await addBooking(3, 8, [[2, 2]]);
 
-  console.log("Seed done");
+  console.log('Seed done');
 }
 
 main()
