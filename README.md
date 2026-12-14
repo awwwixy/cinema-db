@@ -109,3 +109,33 @@ cinema-db/
 ```
 
 Моделі сутностей описані в `prisma/schema.prisma`, тому окремої папки `src/models/` немає.
+
+## Приклади використання
+
+Бізнес-логіка доступна як функції сервісів у `src/services/`. Приклад сценарію «купити й оплатити квитки»:
+
+```js
+const { createBooking, payBooking } = require('./src/services/bookingService');
+
+async function example() {
+  const booking = await createBooking(1, 7, [
+    { row: 3, seat: 5 },
+    { row: 3, seat: 6 },
+  ]);
+  const paid = await payBooking(booking.booking_id, 'card');
+  console.log(paid.status, paid.payment.amount);
+}
+```
+
+| Функція | Файл | Що робить | Можливі помилки |
+|---|---|---|---|
+| `createBooking(customerId, screeningId, seats)` | `bookingService.js` | створює бронювання з квитками в одній транзакції | `ValidationError`, `NotFoundError`, `SeatTakenError` |
+| `payBooking(bookingId, method)` | `bookingService.js` | оплата з оптимістичним блокуванням (`version`) | `ValidationError`, `NotFoundError`, `ConflictError` |
+| `cancelBooking(bookingId)` | `bookingService.js` | жорстке видалення неоплаченого бронювання, квитки видаляються каскадно | `NotFoundError`, `ConflictError` |
+| `listCustomerTickets(customerId, page, pageSize)` | `bookingService.js` | квитки глядача з пагінацією | `ValidationError` |
+| `archiveMovie(movieId)` | `movieService.js` | м'яке видалення фільму (`deleted_at`) | `NotFoundError`, `ConflictError` |
+| `listActiveMovies()` | `movieService.js` | фільми, що зараз у прокаті | — |
+| `listSchedule(date, page, pageSize)` | `scheduleService.js` | розклад сеансів на дату з пагінацією | `ValidationError` |
+| `topMoviesByHall({ days, minRevenue })` | `reportService.js` | рейтинг фільмів за виручкою в кожному залі | `ValidationError` |
+
+Приклад виклику всіх сценаріїв — у `src/demo.js`. SQL-запити з поясненнями й прикладами виводу — у [docs/queries.md](docs/queries.md).
