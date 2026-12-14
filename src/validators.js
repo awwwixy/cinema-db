@@ -1,7 +1,7 @@
 const { ValidationError } = require('./errors');
 
 const PAYMENT_METHODS = ['cash', 'card'];
-const MAX_PAGE_SIZE = 50; 
+const MAX_PAGE_SIZE = 50;
 
 function validateSeats(seats, hall) {
   if (!Array.isArray(seats) || seats.length === 0) {

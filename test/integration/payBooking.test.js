@@ -42,7 +42,7 @@ describe('payBooking', () => {
     const fresh = await prisma.booking.findUnique({ where: { booking_id: booking.booking_id } });
     expect(fresh.status).toBe('pending');
   });
-  
+
   test('allows only one of two simultaneous payments', async () => {
     const results = await Promise.allSettled([
       payBooking(booking.booking_id, 'card'),
