@@ -1,14 +1,14 @@
-const prisma = require("../db");
-const screeningRepository = require("../repositories/screeningRepository");
-const bookingRepository = require("../repositories/bookingRepository");
-const paymentRepository = require("../repositories/paymentRepository");
+const prisma = require('../db');
+const screeningRepository = require('../repositories/screeningRepository');
+const bookingRepository = require('../repositories/bookingRepository');
+const paymentRepository = require('../repositories/paymentRepository');
 const {
   validateSeats,
   validateFutureScreening,
   validatePaymentMethod,
-  validatePagination, 
-} = require("../validators");
-const { NotFoundError, SeatTakenError, ConflictError } = require("../errors");
+  validatePagination,
+} = require('../validators');
+const { NotFoundError, SeatTakenError, ConflictError } = require('../errors');
 
 async function createBooking(customerId, screeningId, seats) {
   try {
@@ -29,10 +29,10 @@ async function createBooking(customerId, screeningId, seats) {
       return bookingRepository.findById(tx, booking.booking_id);
     });
   } catch (error) {
-    if (error.code === "P2002") {
-      throw new SeatTakenError("Одне з обраних місць уже зайняте");
+    if (error.code === 'P2002') {
+      throw new SeatTakenError('Одне з обраних місць уже зайняте');
     }
-    if (error.code === "P2003") {
+    if (error.code === 'P2003') {
       throw new NotFoundError(`Глядача ${customerId} не знайдено`);
     }
     throw error;
@@ -47,8 +47,8 @@ async function payBooking(bookingId, method) {
     if (!booking) {
       throw new NotFoundError(`Бронювання ${bookingId} не знайдено`);
     }
-    if (booking.status !== "pending") {
-      throw new ConflictError("Бронювання вже оплачене");
+    if (booking.status !== 'pending') {
+      throw new ConflictError('Бронювання вже оплачене');
     }
 
     const result = await bookingRepository.markPaid(
@@ -58,7 +58,7 @@ async function payBooking(bookingId, method) {
     );
     if (result.count === 0) {
       throw new ConflictError(
-        "Бронювання щойно змінили. Оновіть дані й спробуйте ще раз",
+        'Бронювання щойно змінили. Оновіть дані й спробуйте ще раз',
       );
     }
 
