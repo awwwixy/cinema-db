@@ -1,8 +1,7 @@
 {
   "name": "cinema-db",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Курсова робота з баз даних: backend для продажу квитків у кінотеатрі",
   "directories": {
     "doc": "docs",
     "test": "test"
@@ -15,14 +14,20 @@
   },
   "jest": {
     "globalSetup": "<rootDir>/test/global-setup.js",
-    "setupFiles": ["<rootDir>/test/setup-env.js"],
-    "collectCoverageFrom": ["src/**/*.js"],
+    "setupFiles": [
+      "<rootDir>/test/setup-env.js"
+    ],
+    "collectCoverageFrom": [
+      "src/**/*.js"
+    ],
     "coverageThreshold": {
-      "global": { "lines": 70 }
+      "global": {
+        "lines": 70
+      }
     }
   },
   "keywords": [],
-  "author": "",
+  "author": "Слив'юк Вікторія",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
